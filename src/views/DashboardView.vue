@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useTheme } from 'vuetify'
 import type { EChartsCoreOption } from 'echarts/core'
 import PageHeader from '@/components/PageHeader.vue'
 import BaseChart from '@/components/BaseChart.vue'
 import { fetchDashboardApi, type DashboardSummary } from '@/api/dashboard'
+import { useChartTokens } from '@/composables/useChartTokens'
 
 interface StatCard {
   title: string
@@ -24,8 +24,7 @@ interface ActivityItem {
   time: string
 }
 
-const theme = useTheme()
-const isDark = computed(() => theme.global.current.value.dark)
+const { tokens: chartTokens, hexToRgba } = useChartTokens()
 
 const summary = ref<DashboardSummary>({
   months: [],
@@ -90,25 +89,24 @@ const statusLabelMap: Record<ActivityItem['status'], string> = {
 }
 
 const revenueChartOption = computed<EChartsCoreOption>(() => {
-  const splitColor = isDark.value ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)'
+  const t = chartTokens.value
   return {
     tooltip: { trigger: 'axis' },
     legend: {
       top: 0,
       right: 0,
-      textStyle: { color: isDark.value ? '#CBD5E1' : '#475569' },
     },
     grid: { left: 12, right: 16, top: 40, bottom: 12, containLabel: true },
     xAxis: {
       type: 'category',
       boundaryGap: false,
       data: summary.value.months,
-      axisLine: { lineStyle: { color: splitColor } },
+      axisLine: { lineStyle: { color: t.splitLineColor } },
     },
     yAxis: {
       type: 'value',
       name: '万元',
-      splitLine: { lineStyle: { color: splitColor } },
+      splitLine: { lineStyle: { color: t.splitLineColor } },
     },
     series: [
       {
@@ -116,7 +114,7 @@ const revenueChartOption = computed<EChartsCoreOption>(() => {
         type: 'line',
         smooth: true,
         symbolSize: 7,
-        itemStyle: { color: '#2563EB' },
+        itemStyle: { color: t.primary },
         areaStyle: {
           color: {
             type: 'linear',
@@ -125,8 +123,8 @@ const revenueChartOption = computed<EChartsCoreOption>(() => {
             x2: 0,
             y2: 1,
             colorStops: [
-              { offset: 0, color: 'rgba(37, 99, 235, 0.28)' },
-              { offset: 1, color: 'rgba(37, 99, 235, 0.02)' },
+              { offset: 0, color: hexToRgba(t.primary, 0.28) },
+              { offset: 1, color: hexToRgba(t.primary, 0.02) },
             ],
           },
         },
@@ -140,9 +138,7 @@ const sourceChartOption = computed<EChartsCoreOption>(() => ({
   tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
   legend: {
     bottom: 0,
-    textStyle: { color: isDark.value ? '#CBD5E1' : '#475569' },
   },
-  color: ['#2563EB', '#0EA5E9', '#16A34A', '#F59E0B'],
   series: [
     {
       name: '流量来源',
@@ -179,7 +175,7 @@ onMounted(async () => {
       </template>
     </PageHeader>
 
-    <v-row dense class="mb-3">
+    <v-row dense class="mb-4">
       <v-col v-for="stat in stats" :key="stat.title" cols="12" sm="6" lg="3">
         <v-card class="pa-4">
           <div class="d-flex align-start justify-space-between">
@@ -206,7 +202,7 @@ onMounted(async () => {
       </v-col>
     </v-row>
 
-    <v-row dense class="mb-3">
+    <v-row dense class="mb-4">
       <v-col cols="12" lg="8">
         <v-card>
           <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
@@ -242,7 +238,7 @@ onMounted(async () => {
             </v-btn>
           </v-card-title>
           <v-divider />
-          <v-table density="comfortable">
+          <v-table>
             <thead>
               <tr>
                 <th>操作人</th>

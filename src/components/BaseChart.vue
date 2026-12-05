@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTheme } from 'vuetify'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
@@ -12,6 +11,7 @@ import {
 } from 'echarts/components'
 import type { EChartsCoreOption } from 'echarts/core'
 import VChart from 'vue-echarts'
+import { useChartTokens } from '@/composables/useChartTokens'
 
 use([
   CanvasRenderer,
@@ -34,24 +34,54 @@ const props = withDefaults(
   },
 )
 
-const theme = useTheme()
-const isDark = computed(() => theme.global.current.value.dark)
+const { tokens } = useChartTokens()
 
 const themedOption = computed<EChartsCoreOption>(() => {
-  const textColor = isDark.value ? '#CBD5E1' : '#475569'
-  const borderColor = isDark.value ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)'
+  const t = tokens.value
+  const baseTooltip = {
+    backgroundColor: t.surface,
+    borderColor: t.splitLineColor,
+    textStyle: { color: t.tooltipTextColor },
+  }
+  const userTooltip = props.option.tooltip as Record<string, unknown> | undefined
+  const mergedTooltip =
+    userTooltip && !Array.isArray(userTooltip) && typeof userTooltip === 'object'
+      ? {
+          ...baseTooltip,
+          ...userTooltip,
+          textStyle: {
+            ...baseTooltip.textStyle,
+            ...(userTooltip.textStyle && typeof userTooltip.textStyle === 'object'
+              ? (userTooltip.textStyle as Record<string, unknown>)
+              : {}),
+          },
+        }
+      : userTooltip ?? baseTooltip
+
+  const userLegend = props.option.legend as Record<string, unknown> | undefined
+  const mergedLegend =
+    userLegend && !Array.isArray(userLegend) && typeof userLegend === 'object'
+      ? {
+          ...userLegend,
+          textStyle: {
+            color: t.textColor,
+            ...(userLegend.textStyle && typeof userLegend.textStyle === 'object'
+              ? (userLegend.textStyle as Record<string, unknown>)
+              : {}),
+          },
+        }
+      : userLegend
+
   return {
     backgroundColor: 'transparent',
+    color: t.palette,
     textStyle: {
-      color: textColor,
-      fontFamily: 'inherit',
-    },
-    tooltip: {
-      backgroundColor: isDark.value ? '#1E293B' : '#FFFFFF',
-      borderColor,
-      textStyle: { color: isDark.value ? '#F8FAFC' : '#0F172A' },
+      color: t.textColor,
+      fontFamily: t.bodyFont,
     },
     ...props.option,
+    tooltip: mergedTooltip,
+    ...(mergedLegend !== undefined ? { legend: mergedLegend } : {}),
   }
 })
 </script>

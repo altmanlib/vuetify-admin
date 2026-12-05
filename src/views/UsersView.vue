@@ -192,7 +192,6 @@ onMounted(fetchUsers)
           v-model="search"
           placeholder="搜索姓名、邮箱或部门..."
           prepend-inner-icon="mdi-magnify"
-          density="compact"
           clearable
           style="max-width: 300px"
         />
@@ -200,7 +199,6 @@ onMounted(fetchUsers)
           v-model="roleFilter"
           :items="['全部', ...roleOptions]"
           label="角色筛选"
-          density="compact"
           style="max-width: 180px"
         />
         <v-spacer />
@@ -221,7 +219,7 @@ onMounted(fetchUsers)
         <template #item.role="{ value }">
           <v-chip
             :color="value === '管理员' ? 'primary' : value === '编辑' ? 'info' : 'secondary'"
-            size="small"
+            size="x-small"
             variant="tonal"
           >
             {{ value }}
@@ -231,7 +229,7 @@ onMounted(fetchUsers)
         <template #item.status="{ value }">
           <v-chip
             :color="value === 'active' ? 'success' : 'error'"
-            size="small"
+            size="x-small"
             variant="tonal"
           >
             {{ value === 'active' ? '正常' : '已禁用' }}
@@ -273,7 +271,6 @@ onMounted(fetchUsers)
             <v-switch
               :model-value="form.status === 'active'"
               label="启用账号"
-              color="primary"
               hide-details
               @update:model-value="(val) => (form.status = val ? 'active' : 'disabled')"
             />
@@ -282,7 +279,7 @@ onMounted(fetchUsers)
           <v-card-actions class="px-4 py-3">
             <v-spacer />
             <v-btn variant="text" @click="dialogOpen = false">取消</v-btn>
-            <v-btn color="primary" variant="flat" type="submit" :loading="submitting" :disabled="!formValid">
+            <v-btn color="primary" type="submit" :loading="submitting" :disabled="!formValid">
               保存
             </v-btn>
           </v-card-actions>

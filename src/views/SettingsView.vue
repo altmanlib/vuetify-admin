@@ -42,7 +42,7 @@ function saveSettings() {
 
     <v-row dense>
       <v-col cols="12" md="7">
-        <v-card class="mb-3">
+        <v-card class="mb-4">
           <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
             基础信息
           </v-card-title>
@@ -59,7 +59,7 @@ function saveSettings() {
           <v-divider />
           <v-card-actions class="px-4 py-3">
             <v-spacer />
-            <v-btn color="primary" variant="flat" @click="saveSettings">保存更改</v-btn>
+            <v-btn color="primary" @click="saveSettings">保存更改</v-btn>
           </v-card-actions>
         </v-card>
 
@@ -91,9 +91,9 @@ function saveSettings() {
           <v-card-text class="pa-4">
             <div class="mb-4">
               <div class="text-body-medium font-weight-medium mb-2">主题外观</div>
-              <v-btn-toggle v-model="themeMode" mandatory color="primary" density="compact">
-                <v-btn value="light" size="small" prepend-icon="mdi-weather-sunny">浅色</v-btn>
-                <v-btn value="dark" size="small" prepend-icon="mdi-weather-night">深色</v-btn>
+              <v-btn-toggle v-model="themeMode" mandatory color="primary">
+                <v-btn value="light" prepend-icon="mdi-weather-sunny">浅色</v-btn>
+                <v-btn value="dark" prepend-icon="mdi-weather-night">深色</v-btn>
               </v-btn-toggle>
             </div>
 
@@ -102,16 +102,12 @@ function saveSettings() {
             <v-switch
               v-model="compactSidebar"
               label="默认收起侧边栏（图标模式）"
-              color="primary"
-              density="compact"
               hide-details
               class="mb-2"
             />
             <v-switch
               v-model="emailNotify"
               label="开启关键操作邮件提醒"
-              color="primary"
-              density="compact"
               hide-details
             />
           </v-card-text>

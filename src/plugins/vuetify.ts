@@ -3,7 +3,7 @@ import 'vuetify/styles'
 import { createVuetify, type ThemeDefinition } from 'vuetify'
 import { zhHans } from 'vuetify/locale'
 
-const lightTheme: ThemeDefinition = {
+export const lightTheme: ThemeDefinition = {
   dark: false,
   colors: {
     background: '#F5F7FA',
@@ -20,7 +20,7 @@ const lightTheme: ThemeDefinition = {
   },
 }
 
-const darkTheme: ThemeDefinition = {
+export const darkTheme: ThemeDefinition = {
   dark: true,
   colors: {
     background: '#0F172A',
@@ -31,7 +31,7 @@ const darkTheme: ThemeDefinition = {
     secondary: '#94A3B8',
     accent: '#38BDF8',
     error: '#EF4444',
-    info: '#38BDF8',
+    info: '#0EA5E9',
     success: '#22C55E',
     warning: '#F59E0B',
   },
@@ -59,16 +59,25 @@ export const vuetify = createVuetify({
       elevation: 0,
       border: true,
     },
+    VDialog: {
+      VCard: {
+        elevation: 8,
+      },
+    },
     VBtn: {
       rounded: 'md',
       elevation: 0,
+      variant: 'flat',
     },
     VBtnToggle: {
       rounded: 'md',
       divided: true,
       border: true,
+      density: 'compact',
       VBtn: {
         rounded: 0,
+        size: 'small',
+        variant: 'text',
       },
     },
     VTextField: {
@@ -85,6 +94,15 @@ export const vuetify = createVuetify({
       variant: 'outlined',
       density: 'compact',
       hideDetails: 'auto',
+    },
+    VSwitch: {
+      density: 'compact',
+      color: 'primary',
+      hideDetails: 'auto',
+    },
+    VTable: {
+      hover: true,
+      density: 'comfortable',
     },
     VDataTable: {
       hover: true,

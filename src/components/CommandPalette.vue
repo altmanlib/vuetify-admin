@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
 
 <template>
   <v-dialog v-model="appStore.commandPaletteOpen" max-width="540" location="top" class="mt-16">
-    <v-card rounded="lg" elevation="8">
+    <v-card>
       <div class="px-4 py-2">
         <v-text-field
           v-model="query"
@@ -175,10 +175,9 @@ onBeforeUnmount(() => {
           placeholder="搜索页面或快捷操作（如：用户、主题、角色）..."
           prepend-inner-icon="mdi-magnify"
           variant="plain"
-          density="compact"
           hide-details
           clearable
-          class="command-input"
+          class="text-body-medium"
         />
       </div>
 
@@ -222,9 +221,3 @@ onBeforeUnmount(() => {
     </v-card>
   </v-dialog>
 </template>
-
-<style scoped>
-.command-input :deep(input) {
-  font-size: 0.875rem;
-}
-</style>
