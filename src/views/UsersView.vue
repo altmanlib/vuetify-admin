@@ -159,6 +159,7 @@ onMounted(fetchUsers)
       <template #actions>
         <v-btn
           variant="outlined"
+          color="secondary"
           prepend-icon="mdi-refresh"
           :loading="loading"
           @click="fetchUsers"
@@ -168,6 +169,7 @@ onMounted(fetchUsers)
         <v-btn
           v-permission="'user:export'"
           variant="outlined"
+          color="secondary"
           prepend-icon="mdi-download-outline"
           @click="handleExportCsv"
         >
@@ -185,7 +187,7 @@ onMounted(fetchUsers)
     </PageHeader>
 
     <v-card>
-      <div class="d-flex flex-wrap align-center ga-3 pa-4">
+      <div class="d-flex flex-wrap align-center ga-2 px-4 py-3">
         <v-text-field
           v-model="search"
           placeholder="搜索姓名、邮箱或部门..."
@@ -202,7 +204,7 @@ onMounted(fetchUsers)
           style="max-width: 180px"
         />
         <v-spacer />
-        <span class="text-caption text-medium-emphasis">
+        <span class="text-body-small text-medium-emphasis">
           共 {{ filteredUsers.length }} 条记录
         </span>
       </div>
@@ -258,12 +260,12 @@ onMounted(fetchUsers)
 
     <v-dialog v-model="dialogOpen" max-width="480">
       <v-card>
-        <v-card-title class="pa-5 pb-3 text-subtitle-1 font-weight-bold">
+        <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
           {{ editingId === null ? '新增用户' : '编辑用户' }}
         </v-card-title>
         <v-divider />
         <v-form v-model="formValid" @submit.prevent="saveUser">
-          <v-card-text class="pa-5 d-flex flex-column ga-4">
+          <v-card-text class="pa-4 d-flex flex-column ga-3">
             <v-text-field v-model="form.name" label="姓名" :rules="nameRules" />
             <v-text-field v-model="form.email" label="邮箱" type="email" :rules="emailRules" />
             <v-select v-model="form.department" label="部门" :items="departmentOptions" />
@@ -277,10 +279,10 @@ onMounted(fetchUsers)
             />
           </v-card-text>
           <v-divider />
-          <v-card-actions class="pa-4">
+          <v-card-actions class="px-4 py-3">
             <v-spacer />
             <v-btn variant="text" @click="dialogOpen = false">取消</v-btn>
-            <v-btn color="primary" type="submit" :loading="submitting" :disabled="!formValid">
+            <v-btn color="primary" variant="flat" type="submit" :loading="submitting" :disabled="!formValid">
               保存
             </v-btn>
           </v-card-actions>

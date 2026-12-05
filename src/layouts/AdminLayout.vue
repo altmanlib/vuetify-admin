@@ -88,22 +88,22 @@ function handleLogout() {
     :rail="!mobile && appStore.rail"
     :temporary="mobile"
     :permanent="!mobile"
-    width="248"
+    width="228"
     border="e"
   >
-    <div class="d-flex align-center px-4 py-3" style="height: 64px">
-      <v-avatar color="primary" size="34" rounded="lg" class="flex-shrink-0">
-        <v-icon icon="mdi-shield-crown-outline" size="20" />
+    <div class="d-flex align-center px-3 py-2" style="height: 56px">
+      <v-avatar color="primary" size="32" rounded="lg" class="flex-shrink-0">
+        <v-icon icon="mdi-shield-crown-outline" size="18" />
       </v-avatar>
       <div v-if="!appStore.rail || mobile" class="ml-3 text-truncate">
-        <div class="text-subtitle-1 font-weight-bold leading-tight">Vuetify Admin</div>
-        <div class="text-caption text-medium-emphasis">管理后台脚手架</div>
+        <div class="text-title-small font-weight-bold">Vuetify Admin</div>
+        <div class="text-body-small text-medium-emphasis">管理后台脚手架</div>
       </div>
     </div>
 
     <v-divider />
 
-    <v-list nav density="comfortable" class="pa-2">
+    <v-list nav density="compact" class="pa-2">
       <v-list-item
         v-for="item in navItems"
         :key="item.to"
@@ -117,7 +117,7 @@ function handleLogout() {
 
     <template #append>
       <v-divider />
-      <div class="pa-2">
+      <v-list nav density="compact" class="pa-2">
         <v-list-item
           prepend-icon="mdi-logout"
           title="退出登录"
@@ -125,15 +125,15 @@ function handleLogout() {
           base-color="error"
           @click="handleLogout"
         />
-      </div>
+      </v-list>
     </template>
   </v-navigation-drawer>
 
-  <v-app-bar flat border="b" height="64" color="surface">
+  <v-app-bar flat border="b" height="56" color="surface">
     <v-app-bar-nav-icon @click="handleDrawerToggle" />
 
     <v-breadcrumbs :items="breadcrumbs" density="compact" class="px-2 d-none d-sm-flex" />
-    <span class="text-subtitle-1 font-weight-medium d-sm-none">
+    <span class="text-title-medium font-weight-medium d-sm-none">
       {{ route.meta.title }}
     </span>
 
@@ -148,7 +148,7 @@ function handleLogout() {
       @click="appStore.openCommandPalette"
     >
       快捷搜索
-      <span class="ml-3 text-caption opacity-70">⌘K</span>
+      <span class="ml-3 text-body-small opacity-70">⌘K</span>
     </v-btn>
 
     <v-chip
@@ -176,25 +176,26 @@ function handleLogout() {
       <template #activator="{ props }">
         <v-btn v-bind="props" variant="text" class="text-none ml-1 mr-2" rounded="pill">
           <v-avatar color="primary" size="30" class="mr-2">
-            <span class="text-caption font-weight-bold">{{ userInitials }}</span>
+            <span class="text-body-small font-weight-bold">{{ userInitials }}</span>
           </v-avatar>
-          <span class="d-none d-sm-inline text-body-2 font-weight-medium">
+          <span class="d-none d-sm-inline text-body-medium font-weight-medium">
             {{ authStore.user?.name || 'Admin' }}
           </span>
           <v-icon icon="mdi-chevron-down" size="18" class="ml-1" />
         </v-btn>
       </template>
 
-      <v-list width="230" density="compact" rounded="lg" border>
+      <v-list nav width="230" density="compact" rounded="lg" border class="pa-2">
         <v-list-item :title="authStore.user?.name" :subtitle="authStore.user?.email" />
         <v-divider class="my-1" />
-        <v-list-subheader>切换演示角色 (RBAC)</v-list-subheader>
+        <v-list-subheader class="text-body-small">切换演示角色 (RBAC)</v-list-subheader>
         <v-list-item
           v-for="role in demoRoles"
           :key="role"
           :title="ROLE_LABELS[role]"
           :active="authStore.user?.role === role"
           color="primary"
+          rounded="lg"
           @click="handleSwitchRole(role)"
         >
           <template #prepend>
@@ -207,22 +208,30 @@ function handleLogout() {
         <v-divider class="my-1" />
         <v-list-item
           v-if="authStore.hasPermission('settings:manage')"
-          prepend-icon="mdi-cog-outline"
           title="系统设置"
           to="/settings"
-        />
+          rounded="lg"
+        >
+          <template #prepend>
+            <v-icon icon="mdi-cog-outline" size="18" />
+          </template>
+        </v-list-item>
         <v-list-item
-          prepend-icon="mdi-logout"
           title="退出登录"
           base-color="error"
+          rounded="lg"
           @click="handleLogout"
-        />
+        >
+          <template #prepend>
+            <v-icon icon="mdi-logout" size="18" />
+          </template>
+        </v-list-item>
       </v-list>
     </v-menu>
   </v-app-bar>
 
   <v-main>
-    <v-container fluid class="pa-4 pa-md-6">
+    <v-container fluid class="pa-4 pa-md-5">
       <router-view />
     </v-container>
   </v-main>

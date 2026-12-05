@@ -11,10 +11,10 @@ const { state, resolveConfirm } = useConfirmState()
     @update:model-value="(val) => { if (!val) resolveConfirm(false) }"
   >
     <v-card>
-      <v-card-title class="pa-5 pb-2 text-subtitle-1 font-weight-bold">
+      <v-card-title class="pa-5 pb-2 text-title-medium font-weight-bold">
         {{ state.title }}
       </v-card-title>
-      <v-card-text class="px-5 pb-4 text-body-2">
+      <v-card-text class="px-5 pb-4 text-body-medium">
         {{ state.message }}
       </v-card-text>
       <v-card-actions class="pa-4 pt-0">
@@ -22,7 +22,7 @@ const { state, resolveConfirm } = useConfirmState()
         <v-btn variant="text" @click="resolveConfirm(false)">
           {{ state.cancelText }}
         </v-btn>
-        <v-btn :color="state.confirmColor" @click="resolveConfirm(true)">
+        <v-btn :color="state.confirmColor" variant="flat" @click="resolveConfirm(true)">
           {{ state.confirmText }}
         </v-btn>
       </v-card-actions>

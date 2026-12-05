@@ -168,16 +168,17 @@ onBeforeUnmount(() => {
 <template>
   <v-dialog v-model="appStore.commandPaletteOpen" max-width="540" location="top" class="mt-16">
     <v-card rounded="lg" elevation="8">
-      <div class="pa-3 pb-2">
+      <div class="px-4 py-2">
         <v-text-field
           v-model="query"
           autofocus
           placeholder="搜索页面或快捷操作（如：用户、主题、角色）..."
           prepend-inner-icon="mdi-magnify"
           variant="plain"
-          density="comfortable"
+          density="compact"
           hide-details
           clearable
+          class="command-input"
         />
       </div>
 
@@ -189,31 +190,41 @@ onBeforeUnmount(() => {
             v-for="(item, idx) in filteredCommands"
             :key="item.id"
             :prepend-icon="item.icon"
-            :title="item.title"
-            :subtitle="item.subtitle"
             :active="idx === activeIndex"
             color="primary"
             rounded="lg"
             @mouseenter="activeIndex = idx"
             @click="execute(item)"
           >
+            <v-list-item-title class="text-body-medium font-weight-medium">
+              {{ item.title }}
+            </v-list-item-title>
+            <v-list-item-subtitle v-if="item.subtitle" class="text-body-small">
+              {{ item.subtitle }}
+            </v-list-item-subtitle>
             <template #append>
               <v-chip size="x-small" variant="tonal">{{ item.group }}</v-chip>
             </template>
           </v-list-item>
         </template>
 
-        <div v-else class="text-center text-body-2 text-medium-emphasis py-8">
+        <div v-else class="text-center text-body-medium text-medium-emphasis py-8">
           未找到匹配的页面或命令
         </div>
       </v-list>
 
       <v-divider />
 
-      <div class="d-flex align-center justify-space-between px-4 py-2 text-caption text-medium-emphasis">
+      <div class="d-flex align-center justify-space-between px-4 py-2 text-body-small text-medium-emphasis">
         <span>↑↓ 选择 · Enter 执行 · Esc 关闭</span>
         <span>⌘K / Ctrl+K</span>
       </div>
     </v-card>
   </v-dialog>
 </template>
+
+<style scoped>
+.command-input :deep(input) {
+  font-size: 0.875rem;
+}
+</style>

@@ -165,7 +165,7 @@ onMounted(async () => {
   <div>
     <PageHeader title="仪表盘" subtitle="查看核心业务指标、趋势图表与系统运行概览">
       <template #actions>
-        <v-btn variant="outlined" prepend-icon="mdi-chart-areaspline" to="/analytics">
+        <v-btn variant="outlined" color="secondary" prepend-icon="mdi-chart-areaspline" to="/analytics">
           数据分析
         </v-btn>
         <v-btn
@@ -179,19 +179,19 @@ onMounted(async () => {
       </template>
     </PageHeader>
 
-    <v-row class="mb-2">
+    <v-row dense class="mb-3">
       <v-col v-for="stat in stats" :key="stat.title" cols="12" sm="6" lg="3">
-        <v-card class="pa-5">
+        <v-card class="pa-4">
           <div class="d-flex align-start justify-space-between">
             <div>
-              <div class="text-body-2 text-medium-emphasis">{{ stat.title }}</div>
-              <div class="text-h5 font-weight-bold mt-2">{{ stat.value }}</div>
+              <div class="text-body-small text-medium-emphasis">{{ stat.title }}</div>
+              <div class="text-headline-small font-weight-bold mt-1">{{ stat.value }}</div>
             </div>
-            <v-avatar :color="stat.color" variant="tonal" size="42" rounded="lg">
-              <v-icon :icon="stat.icon" size="22" />
+            <v-avatar :color="stat.color" variant="tonal" size="38" rounded="lg">
+              <v-icon :icon="stat.icon" size="20" />
             </v-avatar>
           </div>
-          <div class="d-flex align-center mt-4">
+          <div class="d-flex align-center mt-3">
             <v-chip
               :color="stat.positive ? 'success' : 'warning'"
               size="x-small"
@@ -200,43 +200,43 @@ onMounted(async () => {
             >
               {{ stat.change }}
             </v-chip>
-            <span class="text-caption text-medium-emphasis ml-2">较上月</span>
+            <span class="text-body-small text-medium-emphasis ml-2">较上月</span>
           </div>
         </v-card>
       </v-col>
     </v-row>
 
-    <v-row class="mb-2">
+    <v-row dense class="mb-3">
       <v-col cols="12" lg="8">
         <v-card>
-          <v-card-title class="pa-5 pb-3 text-subtitle-1 font-weight-bold">
+          <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
             近 6 个月营收趋势
           </v-card-title>
           <v-divider />
-          <v-card-text class="pa-4">
-            <BaseChart :option="revenueChartOption" height="290px" />
+          <v-card-text class="pa-3">
+            <BaseChart :option="revenueChartOption" height="260px" />
           </v-card-text>
         </v-card>
       </v-col>
 
       <v-col cols="12" lg="4">
         <v-card class="h-100">
-          <v-card-title class="pa-5 pb-3 text-subtitle-1 font-weight-bold">
+          <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
             用户流量来源占比
           </v-card-title>
           <v-divider />
-          <v-card-text class="pa-4">
-            <BaseChart :option="sourceChartOption" height="290px" />
+          <v-card-text class="pa-3">
+            <BaseChart :option="sourceChartOption" height="260px" />
           </v-card-text>
         </v-card>
       </v-col>
     </v-row>
 
-    <v-row>
+    <v-row dense>
       <v-col cols="12" lg="8">
         <v-card>
-          <v-card-title class="d-flex align-center justify-space-between pa-5 pb-3">
-            <span class="text-subtitle-1 font-weight-bold">近期操作日志</span>
+          <v-card-title class="d-flex align-center justify-space-between px-4 py-3">
+            <span class="text-title-small font-weight-bold">近期操作日志</span>
             <v-btn variant="text" size="small" color="primary" to="/users">
               查看全部
             </v-btn>
@@ -262,7 +262,7 @@ onMounted(async () => {
                     {{ statusLabelMap[item.status] }}
                   </v-chip>
                 </td>
-                <td class="text-right text-medium-emphasis text-caption">{{ item.time }}</td>
+                <td class="text-right text-medium-emphasis text-body-small">{{ item.time }}</td>
               </tr>
             </tbody>
           </v-table>
@@ -271,13 +271,17 @@ onMounted(async () => {
 
       <v-col cols="12" lg="4">
         <v-card class="h-100">
-          <v-card-title class="pa-5 pb-3 text-subtitle-1 font-weight-bold">
+          <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
             系统健康度
           </v-card-title>
           <v-divider />
-          <v-card-text class="pa-5">
-            <div v-for="metric in systemMetrics" :key="metric.label" class="mb-5 last:mb-0">
-              <div class="d-flex justify-space-between text-body-2 mb-2">
+          <v-card-text class="pa-4">
+            <div
+              v-for="(metric, idx) in systemMetrics"
+              :key="metric.label"
+              :class="{ 'mb-4': idx < systemMetrics.length - 1 }"
+            >
+              <div class="d-flex justify-space-between text-body-medium mb-1">
                 <span>{{ metric.label }}</span>
                 <span class="font-weight-medium">{{ metric.value }}%</span>
               </div>

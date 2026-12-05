@@ -1,10 +1,31 @@
-html,
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+:root {
+  --v-font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  -webkit-font-smoothing: antialiased;
+  --v-font-heading: var(--v-font-body);
 }
 
-.v-card {
-  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+@layer vuetify-core.reset {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+}
+
+@layer vuetify-core.base {
+  html,
+  body {
+    font-family: var(--v-font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer vuetify-overrides {
+  .v-card {
+    border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+  }
 }

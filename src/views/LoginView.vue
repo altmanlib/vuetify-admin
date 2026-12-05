@@ -54,8 +54,8 @@ async function handleSubmit() {
         <v-avatar color="primary" size="48" rounded="lg" class="mb-3">
           <v-icon icon="mdi-shield-crown-outline" size="26" />
         </v-avatar>
-        <h1 class="text-h5 font-weight-bold">Vuetify Admin</h1>
-        <p class="text-body-2 text-medium-emphasis mt-1">请登录您的管理员账号</p>
+        <h1 class="text-headline-small font-weight-bold">Vuetify Admin</h1>
+        <p class="text-body-medium text-medium-emphasis mt-1">请登录您的管理员账号</p>
       </div>
 
       <v-form v-model="formValid" @submit.prevent="handleSubmit">
@@ -99,7 +99,7 @@ async function handleSubmit() {
         </v-btn>
       </v-form>
 
-      <v-alert type="info" variant="tonal" density="compact" class="mt-5 text-caption">
+      <v-alert type="info" variant="tonal" density="compact" class="mt-5 text-body-small">
         演示模式：可选择不同角色登录体验 RBAC 菜单与按钮权限，登录后也可在右上角随时切换角色。
       </v-alert>
     </v-card>

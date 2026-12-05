@@ -63,23 +63,32 @@ export const vuetify = createVuetify({
       rounded: 'md',
       elevation: 0,
     },
+    VBtnToggle: {
+      rounded: 'md',
+      divided: true,
+      border: true,
+      VBtn: {
+        rounded: 0,
+      },
+    },
     VTextField: {
       variant: 'outlined',
-      density: 'comfortable',
+      density: 'compact',
       hideDetails: 'auto',
     },
     VSelect: {
       variant: 'outlined',
-      density: 'comfortable',
+      density: 'compact',
       hideDetails: 'auto',
     },
     VTextarea: {
       variant: 'outlined',
-      density: 'comfortable',
+      density: 'compact',
       hideDetails: 'auto',
     },
     VDataTable: {
       hover: true,
+      density: 'comfortable',
     },
   },
 })

@@ -22,7 +22,7 @@ const appStore = useAppStore()
     <v-snackbar
       v-model="appStore.snackbar.show"
       :color="appStore.snackbar.color"
-      location="top right"
+      location="bottom right"
       :timeout="2800"
     >
       {{ appStore.snackbar.message }}

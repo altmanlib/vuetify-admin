@@ -105,13 +105,20 @@ function handleExport() {
   <div>
     <PageHeader title="数据分析" subtitle="多维度流量、转化率趋势与渠道效果分析">
       <template #actions>
-        <v-btn-toggle v-model="range" mandatory density="compact" variant="outlined" color="primary">
-          <v-btn value="7d">近 7 天</v-btn>
-          <v-btn value="30d">近 30 天</v-btn>
-          <v-btn value="90d">近 90 天</v-btn>
+        <v-btn-toggle
+          v-model="range"
+          mandatory
+          density="compact"
+          color="primary"
+          style="height: 36px"
+        >
+          <v-btn value="7d" size="small">近 7 天</v-btn>
+          <v-btn value="30d" size="small">近 30 天</v-btn>
+          <v-btn value="90d" size="small">近 90 天</v-btn>
         </v-btn-toggle>
         <v-btn
           variant="outlined"
+          color="secondary"
           prepend-icon="mdi-download-outline"
           @click="handleExport"
         >
@@ -120,18 +127,18 @@ function handleExport() {
       </template>
     </PageHeader>
 
-    <v-card class="mb-6" :loading="loading">
-      <v-card-title class="pa-5 pb-3 text-subtitle-1 font-weight-bold">
+    <v-card class="mb-4" :loading="loading">
+      <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
         访问量与转化率趋势
       </v-card-title>
       <v-divider />
-      <v-card-text class="pa-4">
-        <BaseChart :option="comboOption" height="340px" />
+      <v-card-text class="pa-3">
+        <BaseChart :option="comboOption" height="300px" />
       </v-card-text>
     </v-card>
 
     <v-card>
-      <v-card-title class="pa-5 pb-3 text-subtitle-1 font-weight-bold">
+      <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
         渠道转化明细
       </v-card-title>
       <v-divider />
