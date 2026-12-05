@@ -2,20 +2,19 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { useAppStore } from '@/stores/app'
+import { useAsyncAction } from '@/composables/useAsyncAction'
 import { ROLE_LABELS, type RoleCode } from '@/types/auth'
+import { email as emailRule, minLength, required } from '@/utils/rules'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
-const appStore = useAppStore()
 
 const formValid = ref(false)
 const email = ref('admin@example.com')
 const password = ref('admin123')
 const role = ref<RoleCode>('admin')
 const showPassword = ref(false)
-const loading = ref(false)
 
 const roleOptions: Array<{ title: string; value: RoleCode }> = [
   { title: `${ROLE_LABELS.admin}（全部权限）`, value: 'admin' },
@@ -23,27 +22,24 @@ const roleOptions: Array<{ title: string; value: RoleCode }> = [
   { title: `${ROLE_LABELS.viewer}（仅只读查看）`, value: 'viewer' },
 ]
 
-const emailRules = [
-  (v: string) => Boolean(v?.trim()) || '请输入邮箱',
-  (v: string) => /.+@.+\..+/.test(v) || '邮箱格式不正确',
-]
+const emailRules = [required('请输入邮箱'), emailRule()]
+const passwordRules = [required('请输入密码'), minLength(6, '密码长度至少 6 位')]
 
-const passwordRules = [
-  (v: string) => Boolean(v) || '请输入密码',
-  (v: string) => v.length >= 6 || '密码长度至少 6 位',
-]
-
-async function handleSubmit() {
-  if (!formValid.value) return
-  loading.value = true
-  try {
+const { loading, run: submitLogin } = useAsyncAction(
+  async () => {
     await authStore.login(email.value.trim(), password.value, role.value)
-    appStore.notify(`登录成功，当前角色：${ROLE_LABELS[role.value]}`, 'success')
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
     await router.push(redirect)
-  } finally {
-    loading.value = false
-  }
+  },
+  {
+    successMessage: () => `登录成功，当前角色：${ROLE_LABELS[role.value]}`,
+    errorMessage: '登录失败，请检查账号信息',
+  },
+)
+
+function handleSubmit() {
+  if (!formValid.value) return
+  void submitLogin()
 }
 </script>
 

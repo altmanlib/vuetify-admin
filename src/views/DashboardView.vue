@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import type { EChartsCoreOption } from 'echarts/core'
 import PageHeader from '@/components/PageHeader.vue'
 import BaseChart from '@/components/BaseChart.vue'
+import StatusChip, { type StatusChipMeta } from '@/components/StatusChip.vue'
 import { fetchDashboardApi, type DashboardSummary } from '@/api/dashboard'
 import { useChartTokens } from '@/composables/useChartTokens'
 
@@ -82,10 +83,10 @@ const activities: ActivityItem[] = [
   { id: 4, user: '陈静', action: '批量启用了 14 个用户账号', module: '用户管理', status: 'success', time: '2 小时前' },
 ]
 
-const statusLabelMap: Record<ActivityItem['status'], string> = {
-  success: '成功',
-  warning: '变更',
-  info: '记录',
+const activityStatusMap: Record<ActivityItem['status'], StatusChipMeta> = {
+  success: { label: '成功', color: 'success' },
+  warning: { label: '变更', color: 'warning' },
+  info: { label: '记录', color: 'info' },
 }
 
 const revenueChartOption = computed<EChartsCoreOption>(() => {
@@ -254,9 +255,7 @@ onMounted(async () => {
                 <td>{{ item.action }}</td>
                 <td class="text-medium-emphasis">{{ item.module }}</td>
                 <td>
-                  <v-chip :color="item.status" size="x-small" variant="tonal">
-                    {{ statusLabelMap[item.status] }}
-                  </v-chip>
+                  <StatusChip :value="item.status" :map="activityStatusMap" />
                 </td>
                 <td class="text-right text-medium-emphasis text-body-small">{{ item.time }}</td>
               </tr>

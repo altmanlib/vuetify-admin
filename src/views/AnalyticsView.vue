@@ -3,8 +3,11 @@ import { computed, ref, watch } from 'vue'
 import type { EChartsCoreOption } from 'echarts/core'
 import PageHeader from '@/components/PageHeader.vue'
 import BaseChart from '@/components/BaseChart.vue'
+import StatusChip from '@/components/StatusChip.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import { fetchAnalyticsApi, type AnalyticsRangeData } from '@/api/dashboard'
 import { exportToCsv } from '@/utils/export'
+import { formatNumber } from '@/utils/format'
 import { useAppStore } from '@/stores/app'
 import { useChartTokens } from '@/composables/useChartTokens'
 
@@ -134,7 +137,7 @@ function handleExport() {
         渠道转化明细
       </v-card-title>
       <v-divider />
-      <v-table>
+      <v-table v-if="data.channels.length > 0">
         <thead>
           <tr>
             <th>渠道名称</th>
@@ -147,15 +150,16 @@ function handleExport() {
         <tbody>
           <tr v-for="row in data.channels" :key="row.channel">
             <td class="font-weight-medium">{{ row.channel }}</td>
-            <td class="text-right">{{ row.visits.toLocaleString() }}</td>
-            <td class="text-right">{{ row.signups.toLocaleString() }}</td>
+            <td class="text-right">{{ formatNumber(row.visits) }}</td>
+            <td class="text-right">{{ formatNumber(row.signups) }}</td>
             <td class="text-right">
-              <v-chip color="success" size="x-small" variant="tonal">{{ row.rate }}</v-chip>
+              <StatusChip color="success" :label="row.rate" />
             </td>
             <td class="text-right font-weight-medium">{{ row.revenue }}</td>
           </tr>
         </tbody>
       </v-table>
+      <EmptyState v-else title="暂无渠道数据" description="当前时间范围内没有可展示的渠道转化明细" />
     </v-card>
   </div>
 </template>

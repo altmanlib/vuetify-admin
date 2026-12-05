@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
+import FormDialog from '@/components/FormDialog.vue'
+import StatusChip, { type StatusChipMeta } from '@/components/StatusChip.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import {
   createUserApi,
   deleteUserApi,
@@ -12,18 +15,19 @@ import {
 } from '@/api/users'
 import { useAppStore } from '@/stores/app'
 import { usePermission } from '@/composables/usePermission'
+import { useAsyncAction } from '@/composables/useAsyncAction'
+import { useCopy } from '@/composables/useCopy'
 import { confirm } from '@/composables/useConfirm'
 import { exportToCsv } from '@/utils/export'
+import { email as emailRule, required } from '@/utils/rules'
 
 const appStore = useAppStore()
 const { can } = usePermission()
+const { copy } = useCopy()
 
-const loading = ref(false)
-const submitting = ref(false)
 const search = ref('')
 const roleFilter = ref<string>('全部')
 const dialogOpen = ref(false)
-const formValid = ref(false)
 const editingId = ref<number | null>(null)
 const users = ref<UserItem[]>([])
 
@@ -53,24 +57,35 @@ const headers = computed(() => {
 const roleOptions: UserRoleLabel[] = ['管理员', '编辑', '访客']
 const departmentOptions = ['技术部', '产品部', '运营部', '市场部', '财务部']
 
+const roleChipMap: Record<UserRoleLabel, StatusChipMeta> = {
+  管理员: { label: '管理员', color: 'primary' },
+  编辑: { label: '编辑', color: 'info' },
+  访客: { label: '访客', color: 'secondary' },
+}
+
+const statusChipMap: Record<UserItem['status'], StatusChipMeta> = {
+  active: { label: '正常', color: 'success' },
+  disabled: { label: '已禁用', color: 'error' },
+}
+
 const filteredUsers = computed(() => {
   if (roleFilter.value === '全部') return users.value
   return users.value.filter((u) => u.role === roleFilter.value)
 })
 
-const nameRules = [(v: string) => Boolean(v?.trim()) || '请输入姓名']
-const emailRules = [
-  (v: string) => Boolean(v?.trim()) || '请输入邮箱',
-  (v: string) => /.+@.+\..+/.test(v) || '邮箱格式不正确',
-]
+const nameRules = [required('请输入姓名')]
+const emailRules = [required('请输入邮箱'), emailRule()]
 
-async function fetchUsers() {
-  loading.value = true
-  try {
+const { loading, run: fetchUsers } = useAsyncAction(
+  async () => {
     users.value = await listUsersApi()
-  } finally {
-    loading.value = false
-  }
+  },
+  { errorMessage: '获取用户列表失败' },
+)
+
+function resetFilters() {
+  search.value = ''
+  roleFilter.value = '全部'
 }
 
 function openCreateDialog() {
@@ -91,30 +106,42 @@ function openEditDialog(item: UserItem) {
   dialogOpen.value = true
 }
 
-async function saveUser() {
-  if (!formValid.value) return
-  submitting.value = true
-  try {
+const { loading: submitting, run: saveUser } = useAsyncAction(
+  async () => {
     const payload: UserPayload = {
       ...form.value,
       name: form.value.name.trim(),
       email: form.value.email.trim(),
     }
-    if (editingId.value === null) {
+    const isCreate = editingId.value === null
+    if (isCreate) {
       const created = await createUserApi(payload)
       users.value.unshift(created)
-      appStore.notify('已新增用户', 'success')
     } else {
-      const updated = await updateUserApi(editingId.value, payload)
+      const updated = await updateUserApi(editingId.value!, payload)
       const idx = users.value.findIndex((u) => u.id === editingId.value)
       if (idx !== -1) users.value[idx] = updated
-      appStore.notify('用户信息已更新', 'success')
     }
     dialogOpen.value = false
-  } finally {
-    submitting.value = false
-  }
-}
+    return isCreate
+  },
+  {
+    successMessage: (isCreate) => (isCreate ? '已新增用户' : '用户信息已更新'),
+    errorMessage: '保存失败，请重试',
+  },
+)
+
+const { run: deleteUser } = useAsyncAction(
+  async (item: UserItem) => {
+    await deleteUserApi(item.id)
+    users.value = users.value.filter((u) => u.id !== item.id)
+    return item.name
+  },
+  {
+    successMessage: (name) => `已删除用户 ${name}`,
+    errorMessage: '删除失败，请重试',
+  },
+)
 
 async function confirmDelete(item: UserItem) {
   const accepted = await confirm({
@@ -124,14 +151,7 @@ async function confirmDelete(item: UserItem) {
     confirmColor: 'error',
   })
   if (!accepted) return
-  submitting.value = true
-  try {
-    await deleteUserApi(item.id)
-    users.value = users.value.filter((u) => u.id !== item.id)
-    appStore.notify(`已删除用户 ${item.name}`, 'info')
-  } finally {
-    submitting.value = false
-  }
+  await deleteUser(item)
 }
 
 function handleExportCsv() {
@@ -216,24 +236,25 @@ onMounted(fetchUsers)
         :loading="loading"
         items-per-page="10"
       >
+        <template #item.email="{ value }">
+          <div class="d-inline-flex align-center ga-1">
+            <span>{{ value }}</span>
+            <v-btn
+              icon="mdi-content-copy"
+              variant="text"
+              size="x-small"
+              color="secondary"
+              @click="copy(value, '邮箱')"
+            />
+          </div>
+        </template>
+
         <template #item.role="{ value }">
-          <v-chip
-            :color="value === '管理员' ? 'primary' : value === '编辑' ? 'info' : 'secondary'"
-            size="x-small"
-            variant="tonal"
-          >
-            {{ value }}
-          </v-chip>
+          <StatusChip :value="value" :map="roleChipMap" />
         </template>
 
         <template #item.status="{ value }">
-          <v-chip
-            :color="value === 'active' ? 'success' : 'error'"
-            size="x-small"
-            variant="tonal"
-          >
-            {{ value === 'active' ? '正常' : '已禁用' }}
-          </v-chip>
+          <StatusChip :value="value" :map="statusChipMap" />
         </template>
 
         <template #item.actions="{ item }">
@@ -253,38 +274,36 @@ onMounted(fetchUsers)
             @click="confirmDelete(item)"
           />
         </template>
+
+        <template #no-data>
+          <EmptyState
+            icon="mdi-account-search-outline"
+            title="暂无匹配的用户"
+            description="尝试调整搜索关键词或角色筛选条件"
+            :action-text="search || roleFilter !== '全部' ? '重置筛选' : undefined"
+            action-icon="mdi-refresh"
+            @action="resetFilters"
+          />
+        </template>
       </v-data-table>
     </v-card>
 
-    <v-dialog v-model="dialogOpen" max-width="480">
-      <v-card>
-        <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
-          {{ editingId === null ? '新增用户' : '编辑用户' }}
-        </v-card-title>
-        <v-divider />
-        <v-form v-model="formValid" @submit.prevent="saveUser">
-          <v-card-text class="pa-4 d-flex flex-column ga-3">
-            <v-text-field v-model="form.name" label="姓名" :rules="nameRules" />
-            <v-text-field v-model="form.email" label="邮箱" type="email" :rules="emailRules" />
-            <v-select v-model="form.department" label="部门" :items="departmentOptions" />
-            <v-select v-model="form.role" label="角色" :items="roleOptions" />
-            <v-switch
-              :model-value="form.status === 'active'"
-              label="启用账号"
-              hide-details
-              @update:model-value="(val) => (form.status = val ? 'active' : 'disabled')"
-            />
-          </v-card-text>
-          <v-divider />
-          <v-card-actions class="px-4 py-3">
-            <v-spacer />
-            <v-btn variant="text" @click="dialogOpen = false">取消</v-btn>
-            <v-btn color="primary" type="submit" :loading="submitting" :disabled="!formValid">
-              保存
-            </v-btn>
-          </v-card-actions>
-        </v-form>
-      </v-card>
-    </v-dialog>
+    <FormDialog
+      v-model="dialogOpen"
+      :title="editingId === null ? '新增用户' : '编辑用户'"
+      :loading="submitting"
+      @submit="saveUser"
+    >
+      <v-text-field v-model="form.name" label="姓名" :rules="nameRules" />
+      <v-text-field v-model="form.email" label="邮箱" type="email" :rules="emailRules" />
+      <v-select v-model="form.department" label="部门" :items="departmentOptions" />
+      <v-select v-model="form.role" label="角色" :items="roleOptions" />
+      <v-switch
+        :model-value="form.status === 'active'"
+        label="启用账号"
+        hide-details
+        @update:model-value="(val) => (form.status = val ? 'active' : 'disabled')"
+      />
+    </FormDialog>
   </div>
 </template>
