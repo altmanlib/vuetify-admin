@@ -27,6 +27,13 @@ describe('design tokens guard', () => {
     expect(darkKeys).toEqual(lightKeys)
   })
 
+  it('keeps lightTheme and darkTheme variable keys aligned', () => {
+    const lightVarKeys = Object.keys(lightTheme.variables ?? {}).sort()
+    const darkVarKeys = Object.keys(darkTheme.variables ?? {}).sort()
+    expect(lightVarKeys.length).toBeGreaterThan(0)
+    expect(darkVarKeys).toEqual(lightVarKeys)
+  })
+
   it('keeps core semantic colors distinct within each theme', () => {
     const semanticKeys = ['primary', 'accent', 'info', 'success', 'warning', 'error'] as const
     for (const [name, theme] of [

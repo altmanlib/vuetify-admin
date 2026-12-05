@@ -40,8 +40,11 @@ const themedOption = computed<EChartsCoreOption>(() => {
   const t = tokens.value
   const baseTooltip = {
     backgroundColor: t.surface,
-    borderColor: t.splitLineColor,
-    textStyle: { color: t.tooltipTextColor },
+    borderColor: t.borderColor,
+    borderWidth: 1,
+    padding: [10, 12],
+    extraCssText: t.tooltipExtraCssText,
+    textStyle: { color: t.tooltipTextColor, fontFamily: t.bodyFont },
   }
   const userTooltip = props.option.tooltip as Record<string, unknown> | undefined
   const mergedTooltip =
@@ -62,6 +65,10 @@ const themedOption = computed<EChartsCoreOption>(() => {
   const mergedLegend =
     userLegend && !Array.isArray(userLegend) && typeof userLegend === 'object'
       ? {
+          icon: 'roundRect',
+          itemWidth: 10,
+          itemHeight: 10,
+          itemGap: 14,
           ...userLegend,
           textStyle: {
             color: t.textColor,
