@@ -6,11 +6,12 @@
 - **Chart tokens**: Consume `useChartTokens()` (`src/composables/useChartTokens.ts`) for all ECharts colors, split lines, radii, and fonts. Wrap charts with `BaseChart.vue` so theme tooltips, legends, and palettes stay synchronized across light and dark modes.
 - **Typography**: Use Vuetify 4 MD3 classes (`text-headline-*`, `text-title-*`, `text-body-*`) and `--v-font-body` in `src/styles/main.css`.
 
-## UI Anatomy
+## UI Anatomy & Shared Primitives
 
 - **Section & card spacing**: Use `mb-4` between page sections and stacked cards.
-- **Cards & dialogs**: Structure titled cards and dialogs with `v-card-title` (`px-4 py-3 text-title-small font-weight-bold`), `<v-divider />`, `v-card-text` (`pa-4`, or `pa-3` for chart containers), and optional `<v-divider />` + `v-card-actions` (`px-4 py-3`). Dialogs inherit `elevation: 8` from `VDialog.VCard` defaults; page cards remain flat with `border`.
-- **Table chips**: Use `size="x-small"` and `variant="tonal"` for status/role chips inside tables.
+- **Cards & dialogs**: Structure titled cards with `v-card-title` (`px-4 py-3 text-title-small font-weight-bold`), `<v-divider />`, `v-card-text` (`pa-4`, or `pa-3` for chart containers), and optional `<v-divider />` + `v-card-actions` (`px-4 py-3`). Use `FormDialog.vue` for modal forms and `confirm()` (`src/composables/useConfirm.ts`) for destructive confirmations; dialogs inherit `elevation: 8` from `VDialog.VCard` defaults while page cards stay flat with `border`.
+- **Tables & empty states**: Use `StatusChip.vue` (`size="x-small"`, `variant="tonal"`) for status/role chips inside tables, and `EmptyState.vue` for empty or zero-match states.
+- **Actions, validation & formatting**: Wrap async submissions/fetches with `useAsyncAction()`, clipboard copy with `useCopy()`, form validation with `src/utils/rules.ts`, and display formatting with `src/utils/format.ts`.
 
 ## Verification
 
