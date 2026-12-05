@@ -4,84 +4,25 @@ import type { EChartsCoreOption } from 'echarts/core'
 import PageHeader from '@/components/PageHeader.vue'
 import BaseChart from '@/components/BaseChart.vue'
 import StatusChip, { type StatusChipMeta } from '@/components/StatusChip.vue'
-import { fetchDashboardApi, type DashboardSummary } from '@/api/dashboard'
+import {
+  fetchDashboardApi,
+  type ActivityItem,
+  type DashboardSummary,
+} from '@/api/dashboard'
+import { useAsyncAction } from '@/composables/useAsyncAction'
 import { useChartTokens } from '@/composables/useChartTokens'
-
-interface StatCard {
-  title: string
-  value: string
-  change: string
-  positive: boolean
-  icon: string
-  color: string
-}
-
-interface ActivityItem {
-  id: number
-  user: string
-  action: string
-  module: string
-  status: 'success' | 'warning' | 'info'
-  time: string
-}
 
 const { tokens: chartTokens, hexToRgba } = useChartTokens()
 
 const summary = ref<DashboardSummary>({
+  stats: [],
+  systemMetrics: [],
+  activities: [],
   months: [],
   revenue: [],
   orders: [],
   sources: [],
 })
-
-const stats: StatCard[] = [
-  {
-    title: '总用户数',
-    value: '12,480',
-    change: '+12.5%',
-    positive: true,
-    icon: 'mdi-account-group-outline',
-    color: 'primary',
-  },
-  {
-    title: '本月新增订单',
-    value: '3,294',
-    change: '+8.2%',
-    positive: true,
-    icon: 'mdi-cart-outline',
-    color: 'success',
-  },
-  {
-    title: '月度营收',
-    value: '¥ 482,900',
-    change: '+15.4%',
-    positive: true,
-    icon: 'mdi-currency-cny',
-    color: 'info',
-  },
-  {
-    title: '待处理工单',
-    value: '18',
-    change: '-4.1%',
-    positive: false,
-    icon: 'mdi-ticket-confirmation-outline',
-    color: 'warning',
-  },
-]
-
-const systemMetrics = [
-  { label: 'API 服务可用率', value: 99.8, color: 'success' },
-  { label: '存储空间使用率', value: 64, color: 'primary' },
-  { label: '任务队列负载', value: 42, color: 'info' },
-  { label: '缓存命中率', value: 91, color: 'accent' },
-]
-
-const activities: ActivityItem[] = [
-  { id: 1, user: '张明', action: '创建了新角色「运营专员」', module: '权限管理', status: 'success', time: '5 分钟前' },
-  { id: 2, user: '李雪', action: '导出了 11 月用户增长报表', module: '数据中心', status: 'info', time: '22 分钟前' },
-  { id: 3, user: '王强', action: '更新了 Webhook 通知地址', module: '系统设置', status: 'warning', time: '1 小时前' },
-  { id: 4, user: '陈静', action: '批量启用了 14 个用户账号', module: '用户管理', status: 'success', time: '2 小时前' },
-]
 
 const activityStatusMap: Record<ActivityItem['status'], StatusChipMeta> = {
   success: { label: '成功', color: 'success' },
@@ -153,8 +94,15 @@ const sourceChartOption = computed<EChartsCoreOption>(() => ({
   ],
 }))
 
-onMounted(async () => {
-  summary.value = await fetchDashboardApi()
+const { run: loadDashboard } = useAsyncAction(
+  async () => {
+    summary.value = await fetchDashboardApi()
+  },
+  { errorMessage: '获取仪表盘数据失败' },
+)
+
+onMounted(() => {
+  void loadDashboard()
 })
 </script>
 
@@ -177,7 +125,7 @@ onMounted(async () => {
     </PageHeader>
 
     <v-row dense class="mb-4">
-      <v-col v-for="stat in stats" :key="stat.title" cols="12" sm="6" lg="3">
+      <v-col v-for="stat in summary.stats" :key="stat.title" cols="12" sm="6" lg="3">
         <v-card class="pa-4">
           <div class="d-flex align-start justify-space-between">
             <div>
@@ -250,7 +198,7 @@ onMounted(async () => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in activities" :key="item.id">
+              <tr v-for="item in summary.activities" :key="item.id">
                 <td class="font-weight-medium">{{ item.user }}</td>
                 <td>{{ item.action }}</td>
                 <td class="text-medium-emphasis">{{ item.module }}</td>
@@ -272,9 +220,9 @@ onMounted(async () => {
           <v-divider />
           <v-card-text class="pa-4">
             <div
-              v-for="(metric, idx) in systemMetrics"
+              v-for="(metric, idx) in summary.systemMetrics"
               :key="metric.label"
-              :class="{ 'mb-4': idx < systemMetrics.length - 1 }"
+              :class="{ 'mb-4': idx < summary.systemMetrics.length - 1 }"
             >
               <div class="d-flex justify-space-between text-body-medium mb-1">
                 <span>{{ metric.label }}</span>

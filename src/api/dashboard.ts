@@ -1,6 +1,33 @@
 import { isMockEnabled, request } from '@/utils/request'
 
+export interface DashboardStat {
+  title: string
+  value: string
+  change: string
+  positive: boolean
+  icon: string
+  color: string
+}
+
+export interface SystemMetric {
+  label: string
+  value: number
+  color: string
+}
+
+export interface ActivityItem {
+  id: number
+  user: string
+  action: string
+  module: string
+  status: 'success' | 'warning' | 'info'
+  time: string
+}
+
 export interface DashboardSummary {
+  stats: DashboardStat[]
+  systemMetrics: SystemMetric[]
+  activities: ActivityItem[]
   months: string[]
   revenue: number[]
   orders: number[]
@@ -57,6 +84,52 @@ const ANALYTICS_MOCK: Record<'7d' | '30d' | '90d', AnalyticsRangeData> = {
 export async function fetchDashboardApi(): Promise<DashboardSummary> {
   if (isMockEnabled) {
     return {
+      stats: [
+        {
+          title: '总用户数',
+          value: '12,480',
+          change: '+12.5%',
+          positive: true,
+          icon: 'mdi-account-group-outline',
+          color: 'primary',
+        },
+        {
+          title: '本月新增订单',
+          value: '3,294',
+          change: '+8.2%',
+          positive: true,
+          icon: 'mdi-cart-outline',
+          color: 'success',
+        },
+        {
+          title: '月度营收',
+          value: '¥ 482,900',
+          change: '+15.4%',
+          positive: true,
+          icon: 'mdi-currency-cny',
+          color: 'info',
+        },
+        {
+          title: '待处理工单',
+          value: '18',
+          change: '-4.1%',
+          positive: false,
+          icon: 'mdi-ticket-confirmation-outline',
+          color: 'warning',
+        },
+      ],
+      systemMetrics: [
+        { label: 'API 服务可用率', value: 99.8, color: 'success' },
+        { label: '存储空间使用率', value: 64, color: 'primary' },
+        { label: '任务队列负载', value: 42, color: 'info' },
+        { label: '缓存命中率', value: 91, color: 'accent' },
+      ],
+      activities: [
+        { id: 1, user: '张明', action: '创建了新角色「运营专员」', module: '权限管理', status: 'success', time: '5 分钟前' },
+        { id: 2, user: '李雪', action: '导出了 11 月用户增长报表', module: '数据中心', status: 'info', time: '22 分钟前' },
+        { id: 3, user: '王强', action: '更新了 Webhook 通知地址', module: '系统设置', status: 'warning', time: '1 小时前' },
+        { id: 4, user: '陈静', action: '批量启用了 14 个用户账号', module: '用户管理', status: 'success', time: '2 小时前' },
+      ],
       months: ['7 月', '8 月', '9 月', '10 月', '11 月', '12 月'],
       revenue: [28.4, 32.1, 35.8, 39.2, 43.6, 48.3],
       orders: [1920, 2180, 2410, 2690, 2980, 3294],

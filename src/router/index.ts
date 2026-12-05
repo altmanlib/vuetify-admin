@@ -43,7 +43,7 @@ export const menuRoutes: RouteRecordRaw[] = [
   {
     path: 'users',
     name: 'Users',
-    component: () => import('@/views/UsersView.vue'),
+    component: () => import('@/views/users/UsersView.vue'),
     meta: {
       title: '用户管理',
       icon: 'mdi-account-group-outline',
