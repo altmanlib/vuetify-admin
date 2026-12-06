@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { useConfirmState } from '@/composables/useConfirm'
+import { useConfirmState } from "@/composables/useConfirm";
 
-const { state, resolveConfirm } = useConfirmState()
+const { state, resolveConfirm } = useConfirmState();
 </script>
 
 <template>
   <v-dialog
     :model-value="state.open"
     max-width="420"
-    @update:model-value="(val) => { if (!val) resolveConfirm(false) }"
-  >
+    @update:model-value="
+      (val) => {
+        if (!val) resolveConfirm(false);
+      }
+    ">
     <v-card>
       <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
         {{ state.title }}

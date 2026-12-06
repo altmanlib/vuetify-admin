@@ -1,45 +1,43 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import { useAsyncAction } from '@/composables/useAsyncAction'
-import { ROLE_LABELS, type RoleCode } from '@/types/auth'
-import { email as emailRule, minLength, required } from '@/utils/rules'
+import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
-const router = useRouter()
-const route = useRoute()
-const authStore = useAuthStore()
+import { useAsyncAction } from "@/composables/useAsyncAction";
+import { useAuthStore } from "@/stores/auth";
+import { ROLE_LABELS, type RoleCode } from "@/types/auth";
+import { email as emailRule, minLength, required } from "@/utils/rules";
 
-const formValid = ref(false)
-const email = ref('admin@example.com')
-const password = ref('admin123')
-const role = ref<RoleCode>('admin')
-const showPassword = ref(false)
+const router = useRouter();
+const route = useRoute();
+const authStore = useAuthStore();
+
+const formValid = ref(false);
+const email = ref("admin@example.com");
+const password = ref("admin123");
+const role = ref<RoleCode>("admin");
+const showPassword = ref(false);
 
 const roleOptions: Array<{ title: string; value: RoleCode }> = [
-  { title: `${ROLE_LABELS.admin}（全部权限）`, value: 'admin' },
-  { title: `${ROLE_LABELS.editor}（无删除/系统设置权限）`, value: 'editor' },
-  { title: `${ROLE_LABELS.viewer}（仅只读查看）`, value: 'viewer' },
-]
+  { title: `${ROLE_LABELS.admin}（全部权限）`, value: "admin" },
+  { title: `${ROLE_LABELS.editor}（无删除/系统设置权限）`, value: "editor" },
+  { title: `${ROLE_LABELS.viewer}（仅只读查看）`, value: "viewer" },
+];
 
-const emailRules = [required('请输入邮箱'), emailRule()]
-const passwordRules = [required('请输入密码'), minLength(6, '密码长度至少 6 位')]
+const emailRules = [required("请输入邮箱"), emailRule()];
+const passwordRules = [required("请输入密码"), minLength(6, "密码长度至少 6 位")];
 
 const { loading, run: submitLogin } = useAsyncAction(
   async () => {
-    await authStore.login(email.value.trim(), password.value, role.value)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
-    await router.push(redirect)
+    await authStore.login(email.value.trim(), password.value, role.value);
+    const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "/dashboard";
+    await router.push(redirect);
   },
-  {
-    successMessage: () => `登录成功，当前角色：${ROLE_LABELS[role.value]}`,
-    errorMessage: '登录失败，请检查账号信息',
-  },
-)
+  { successMessage: () => `登录成功，当前角色：${ROLE_LABELS[role.value]}`, errorMessage: "登录失败，请检查账号信息" },
+);
 
 function handleSubmit() {
-  if (!formValid.value) return
-  void submitLogin()
+  if (!formValid.value) return;
+  void submitLogin();
 }
 </script>
 
@@ -55,14 +53,7 @@ function handleSubmit() {
       </div>
 
       <v-form v-model="formValid" @submit.prevent="handleSubmit">
-        <v-text-field
-          v-model="email"
-          label="邮箱"
-          type="email"
-          prepend-inner-icon="mdi-email-outline"
-          :rules="emailRules"
-          class="mb-4"
-        />
+        <v-text-field v-model="email" label="邮箱" type="email" prepend-inner-icon="mdi-email-outline" :rules="emailRules" class="mb-4" />
 
         <v-text-field
           v-model="password"
@@ -72,27 +63,11 @@ function handleSubmit() {
           :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
           :rules="passwordRules"
           class="mb-4"
-          @click:append-inner="showPassword = !showPassword"
-        />
+          @click:append-inner="showPassword = !showPassword" />
 
-        <v-select
-          v-model="role"
-          label="演示登录角色"
-          prepend-inner-icon="mdi-shield-account-outline"
-          :items="roleOptions"
-          class="mb-6"
-        />
+        <v-select v-model="role" label="演示登录角色" prepend-inner-icon="mdi-shield-account-outline" :items="roleOptions" class="mb-6" />
 
-        <v-btn
-          type="submit"
-          color="primary"
-          size="large"
-          block
-          :loading="loading"
-          :disabled="!formValid"
-        >
-          登录
-        </v-btn>
+        <v-btn type="submit" color="primary" size="large" block :loading="loading" :disabled="!formValid"> 登录 </v-btn>
       </v-form>
 
       <v-alert type="info" variant="tonal" density="compact" class="mt-5 text-body-small">

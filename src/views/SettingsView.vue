@@ -1,38 +1,39 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useTheme } from 'vuetify'
-import PageHeader from '@/components/PageHeader.vue'
-import { useAppStore } from '@/stores/app'
-import { useAuthStore } from '@/stores/auth'
-import { ROLE_LABELS } from '@/types/auth'
+import { computed, ref } from "vue";
+import { useTheme } from "vuetify";
 
-const theme = useTheme()
-const appStore = useAppStore()
-const authStore = useAuthStore()
+import PageHeader from "@/components/PageHeader.vue";
+import { useAppStore } from "@/stores/app";
+import { useAuthStore } from "@/stores/auth";
+import { ROLE_LABELS } from "@/types/auth";
 
-const siteTitle = ref(import.meta.env.VITE_APP_TITLE || 'Vuetify Admin')
-const displayName = ref(authStore.user?.name || 'Admin')
-const emailNotify = ref(true)
+const theme = useTheme();
+const appStore = useAppStore();
+const authStore = useAuthStore();
+
+const siteTitle = ref(import.meta.env.VITE_APP_TITLE || "Vuetify Admin");
+const displayName = ref(authStore.user?.name || "Admin");
+const emailNotify = ref(true);
 const compactSidebar = computed({
   get: () => appStore.rail,
   set: (val: boolean) => {
-    appStore.rail = val
+    appStore.rail = val;
   },
-})
+});
 
 const themeMode = computed({
-  get: () => (theme.global.current.value.dark ? 'dark' : 'light'),
-  set: (val: 'light' | 'dark') => {
-    theme.global.name.value = val
-    localStorage.setItem('vuetify-admin-theme', val)
+  get: () => (theme.global.current.value.dark ? "dark" : "light"),
+  set: (val: "light" | "dark") => {
+    theme.global.name.value = val;
+    localStorage.setItem("vuetify-admin-theme", val);
   },
-})
+});
 
 function saveSettings() {
   if (displayName.value.trim()) {
-    authStore.updateDisplayName(displayName.value.trim())
+    authStore.updateDisplayName(displayName.value.trim());
   }
-  appStore.notify('设置已保存', 'success')
+  appStore.notify("设置已保存", "success");
 }
 </script>
 
@@ -43,18 +44,12 @@ function saveSettings() {
     <v-row dense>
       <v-col cols="12" md="7">
         <v-card class="mb-4">
-          <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
-            基础信息
-          </v-card-title>
+          <v-card-title class="px-4 py-3 text-title-small font-weight-bold"> 基础信息 </v-card-title>
           <v-divider />
           <v-card-text class="pa-4 d-flex flex-column ga-3">
             <v-text-field v-model="siteTitle" label="系统名称" />
             <v-text-field v-model="displayName" label="管理员昵称" />
-            <v-text-field
-              :model-value="authStore.user?.email"
-              label="登录邮箱"
-              disabled
-            />
+            <v-text-field :model-value="authStore.user?.email" label="登录邮箱" disabled />
           </v-card-text>
           <v-divider />
           <v-card-actions class="px-4 py-3">
@@ -65,17 +60,11 @@ function saveSettings() {
 
         <v-card>
           <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
-            当前账号权限 ({{ authStore.user ? ROLE_LABELS[authStore.user.role] : '-' }})
+            当前账号权限 ({{ authStore.user ? ROLE_LABELS[authStore.user.role] : "-" }})
           </v-card-title>
           <v-divider />
           <v-card-text class="pa-4 d-flex flex-wrap ga-2">
-            <v-chip
-              v-for="perm in authStore.permissions"
-              :key="perm"
-              size="small"
-              color="primary"
-              variant="tonal"
-            >
+            <v-chip v-for="perm in authStore.permissions" :key="perm" size="small" color="primary" variant="tonal">
               {{ perm }}
             </v-chip>
           </v-card-text>
@@ -84,9 +73,7 @@ function saveSettings() {
 
       <v-col cols="12" md="5">
         <v-card>
-          <v-card-title class="px-4 py-3 text-title-small font-weight-bold">
-            界面与通知
-          </v-card-title>
+          <v-card-title class="px-4 py-3 text-title-small font-weight-bold"> 界面与通知 </v-card-title>
           <v-divider />
           <v-card-text class="pa-4">
             <div class="mb-4">
@@ -99,17 +86,8 @@ function saveSettings() {
 
             <v-divider class="my-3" />
 
-            <v-switch
-              v-model="compactSidebar"
-              label="默认收起侧边栏（图标模式）"
-              hide-details
-              class="mb-2"
-            />
-            <v-switch
-              v-model="emailNotify"
-              label="开启关键操作邮件提醒"
-              hide-details
-            />
+            <v-switch v-model="compactSidebar" label="默认收起侧边栏（图标模式）" hide-details class="mb-2" />
+            <v-switch v-model="emailNotify" label="开启关键操作邮件提醒" hide-details />
           </v-card-text>
         </v-card>
       </v-col>

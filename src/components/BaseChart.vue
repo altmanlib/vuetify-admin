@@ -1,43 +1,22 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart, LineChart, PieChart } from 'echarts/charts'
-import {
-  GridComponent,
-  LegendComponent,
-  TitleComponent,
-  TooltipComponent,
-} from 'echarts/components'
-import type { EChartsCoreOption } from 'echarts/core'
-import VChart from 'vue-echarts'
-import { useChartTokens } from '@/composables/useChartTokens'
+import { BarChart, LineChart, PieChart } from "echarts/charts";
+import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from "echarts/components";
+import { use } from "echarts/core";
+import type { EChartsCoreOption } from "echarts/core";
+import { CanvasRenderer } from "echarts/renderers";
+import { computed } from "vue";
+import VChart from "vue-echarts";
 
-use([
-  CanvasRenderer,
-  LineChart,
-  BarChart,
-  PieChart,
-  GridComponent,
-  TooltipComponent,
-  LegendComponent,
-  TitleComponent,
-])
+import { useChartTokens } from "@/composables/useChartTokens";
 
-const props = withDefaults(
-  defineProps<{
-    option: EChartsCoreOption
-    height?: string
-  }>(),
-  {
-    height: '300px',
-  },
-)
+use([CanvasRenderer, LineChart, BarChart, PieChart, GridComponent, TooltipComponent, LegendComponent, TitleComponent]);
 
-const { tokens } = useChartTokens()
+const props = withDefaults(defineProps<{ option: EChartsCoreOption; height?: string }>(), { height: "300px" });
+
+const { tokens } = useChartTokens();
 
 const themedOption = computed<EChartsCoreOption>(() => {
-  const t = tokens.value
+  const t = tokens.value;
   const baseTooltip = {
     backgroundColor: t.surface,
     borderColor: t.borderColor,
@@ -45,52 +24,45 @@ const themedOption = computed<EChartsCoreOption>(() => {
     padding: [10, 12],
     extraCssText: t.tooltipExtraCssText,
     textStyle: { color: t.tooltipTextColor, fontFamily: t.bodyFont },
-  }
-  const userTooltip = props.option.tooltip as Record<string, unknown> | undefined
+  };
+  const userTooltip = props.option.tooltip as Record<string, unknown> | undefined;
   const mergedTooltip =
-    userTooltip && !Array.isArray(userTooltip) && typeof userTooltip === 'object'
+    userTooltip && !Array.isArray(userTooltip) && typeof userTooltip === "object"
       ? {
           ...baseTooltip,
           ...userTooltip,
           textStyle: {
             ...baseTooltip.textStyle,
-            ...(userTooltip.textStyle && typeof userTooltip.textStyle === 'object'
-              ? (userTooltip.textStyle as Record<string, unknown>)
-              : {}),
+            ...(userTooltip.textStyle && typeof userTooltip.textStyle === "object" ? (userTooltip.textStyle as Record<string, unknown>) : {}),
           },
         }
-      : userTooltip ?? baseTooltip
+      : (userTooltip ?? baseTooltip);
 
-  const userLegend = props.option.legend as Record<string, unknown> | undefined
+  const userLegend = props.option.legend as Record<string, unknown> | undefined;
   const mergedLegend =
-    userLegend && !Array.isArray(userLegend) && typeof userLegend === 'object'
+    userLegend && !Array.isArray(userLegend) && typeof userLegend === "object"
       ? {
-          icon: 'roundRect',
+          icon: "roundRect",
           itemWidth: 10,
           itemHeight: 10,
           itemGap: 14,
           ...userLegend,
           textStyle: {
             color: t.textColor,
-            ...(userLegend.textStyle && typeof userLegend.textStyle === 'object'
-              ? (userLegend.textStyle as Record<string, unknown>)
-              : {}),
+            ...(userLegend.textStyle && typeof userLegend.textStyle === "object" ? (userLegend.textStyle as Record<string, unknown>) : {}),
           },
         }
-      : userLegend
+      : userLegend;
 
   return {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     color: t.palette,
-    textStyle: {
-      color: t.textColor,
-      fontFamily: t.bodyFont,
-    },
+    textStyle: { color: t.textColor, fontFamily: t.bodyFont },
     ...props.option,
     tooltip: mergedTooltip,
     ...(mergedLegend !== undefined ? { legend: mergedLegend } : {}),
-  }
-})
+  };
+});
 </script>
 
 <template>

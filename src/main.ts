@@ -1,16 +1,17 @@
-import { vuetify } from './plugins/vuetify'
-import './styles/main.css'
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import App from './App.vue'
-import { router } from './router'
-import { permissionDirective } from './directives/permission'
+import { vuetify } from "./plugins/vuetify";
+import "./styles/main.css";
+import { createPinia } from "pinia";
+import { createApp } from "vue";
 
-const app = createApp(App)
+import App from "./App.vue";
+import { permissionDirective } from "./directives/permission";
+import { router } from "./router";
 
-app.use(createPinia())
-app.use(router)
-app.use(vuetify)
-app.directive('permission', permissionDirective)
+const app = createApp(App);
 
-app.mount('#app')
+app.use(createPinia());
+app.use(router);
+app.use(vuetify);
+app.directive("permission", permissionDirective);
+
+app.mount("#app");

@@ -1,21 +1,10 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    icon?: string
-    title?: string
-    description?: string
-    actionText?: string
-    actionIcon?: string
-  }>(),
-  {
-    icon: 'mdi-inbox-outline',
-    title: '暂无数据',
-  },
-)
+withDefaults(defineProps<{ icon?: string; title?: string; description?: string; actionText?: string; actionIcon?: string }>(), {
+  icon: "mdi-inbox-outline",
+  title: "暂无数据",
+});
 
-const emit = defineEmits<{
-  action: []
-}>()
+const emit = defineEmits<{ action: [] }>();
 </script>
 
 <template>
@@ -29,12 +18,7 @@ const emit = defineEmits<{
     </p>
     <div v-if="actionText || $slots.actions" class="mt-4">
       <slot name="actions">
-        <v-btn
-          color="primary"
-          size="small"
-          :prepend-icon="actionIcon"
-          @click="emit('action')"
-        >
+        <v-btn color="primary" size="small" :prepend-icon="actionIcon" @click="emit('action')">
           {{ actionText }}
         </v-btn>
       </slot>

@@ -1,15 +1,5 @@
-import { mergeConfig, defineConfig } from 'vitest/config'
-import viteConfig from './vite.config.ts'
+import { defineConfig, mergeConfig } from "vitest/config";
 
-export default mergeConfig(
-  viteConfig,
-  defineConfig({
-    test: {
-      server: {
-        deps: {
-          inline: ['vuetify'],
-        },
-      },
-    },
-  }),
-)
+import viteConfig from "./vite.config.ts";
+
+export default mergeConfig(viteConfig, defineConfig({ test: { server: { deps: { inline: ["vuetify"] } } } }));

@@ -8,6 +8,8 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
+    "format": "bun fmt src vite.config.ts vitest.config.ts",
+    "format:check": "bun fmt --check src vite.config.ts vitest.config.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

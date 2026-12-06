@@ -1,168 +1,165 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useTheme } from 'vuetify'
-import { menuRoutes } from '@/router'
-import { useAppStore } from '@/stores/app'
-import { useAuthStore } from '@/stores/auth'
-import { ROLE_LABELS, type RoleCode } from '@/types/auth'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useTheme } from "vuetify";
+
+import { menuRoutes } from "@/router";
+import { useAppStore } from "@/stores/app";
+import { useAuthStore } from "@/stores/auth";
+import { ROLE_LABELS, type RoleCode } from "@/types/auth";
 
 interface CommandItem {
-  id: string
-  group: '页面跳转' | '快捷操作'
-  title: string
-  subtitle?: string
-  icon: string
-  keywords: string
-  run: () => void
+  id: string;
+  group: "页面跳转" | "快捷操作";
+  title: string;
+  subtitle?: string;
+  icon: string;
+  keywords: string;
+  run: () => void;
 }
 
-const router = useRouter()
-const route = useRoute()
-const theme = useTheme()
-const appStore = useAppStore()
-const authStore = useAuthStore()
+const router = useRouter();
+const route = useRoute();
+const theme = useTheme();
+const appStore = useAppStore();
+const authStore = useAuthStore();
 
-const query = ref('')
-const activeIndex = ref(0)
+const query = ref("");
+const activeIndex = ref(0);
 
-const isDark = computed(() => theme.global.current.value.dark)
+const isDark = computed(() => theme.global.current.value.dark);
 
 const commands = computed<CommandItem[]>(() => {
   const navCommands: CommandItem[] = menuRoutes
     .filter((r) => {
-      if (!r.meta?.showInMenu) return false
+      if (!r.meta?.showInMenu) return false;
       if (r.meta.permissions?.length) {
-        return authStore.hasPermission(r.meta.permissions)
+        return authStore.hasPermission(r.meta.permissions);
       }
-      return true
+      return true;
     })
     .map((r) => ({
       id: `nav-${String(r.name)}`,
-      group: '页面跳转',
+      group: "页面跳转",
       title: r.meta?.title || String(r.name),
       subtitle: `/${r.path}`,
-      icon: r.meta?.icon || 'mdi-file-outline',
-      keywords: `${r.meta?.title || ''} ${r.path} ${String(r.name)}`.toLowerCase(),
+      icon: r.meta?.icon || "mdi-file-outline",
+      keywords: `${r.meta?.title || ""} ${r.path} ${String(r.name)}`.toLowerCase(),
       run: () => {
-        router.push(`/${r.path}`)
+        router.push(`/${r.path}`);
       },
-    }))
+    }));
 
   const actionCommands: CommandItem[] = [
     {
-      id: 'action-theme',
-      group: '快捷操作',
-      title: isDark.value ? '切换到浅色主题' : '切换到深色主题',
-      subtitle: '外观设置',
-      icon: isDark.value ? 'mdi-weather-sunny' : 'mdi-weather-night',
-      keywords: 'theme dark light 主题 浅色 深色 暗黑',
+      id: "action-theme",
+      group: "快捷操作",
+      title: isDark.value ? "切换到浅色主题" : "切换到深色主题",
+      subtitle: "外观设置",
+      icon: isDark.value ? "mdi-weather-sunny" : "mdi-weather-night",
+      keywords: "theme dark light 主题 浅色 深色 暗黑",
       run: () => {
-        const next = isDark.value ? 'light' : 'dark'
-        theme.global.name.value = next
-        localStorage.setItem('vuetify-admin-theme', next)
-        appStore.notify(`已切换为${next === 'dark' ? '深色' : '浅色'}主题`, 'info')
+        const next = isDark.value ? "light" : "dark";
+        theme.global.name.value = next;
+        localStorage.setItem("vuetify-admin-theme", next);
+        appStore.notify(`已切换为${next === "dark" ? "深色" : "浅色"}主题`, "info");
       },
     },
-    ...(['admin', 'editor', 'viewer'] as RoleCode[]).map((role) => ({
+    ...(["admin", "editor", "viewer"] as RoleCode[]).map((role) => ({
       id: `action-role-${role}`,
-      group: '快捷操作' as const,
+      group: "快捷操作" as const,
       title: `切换演示角色：${ROLE_LABELS[role]}`,
-      subtitle: authStore.user?.role === role ? '当前角色' : 'RBAC 演示',
-      icon: 'mdi-shield-account-outline',
+      subtitle: authStore.user?.role === role ? "当前角色" : "RBAC 演示",
+      icon: "mdi-shield-account-outline",
       keywords: `role rbac 角色 权限 ${role} ${ROLE_LABELS[role]}`.toLowerCase(),
       run: () => {
-        authStore.switchRole(role)
-        appStore.notify(`已切换演示角色为「${ROLE_LABELS[role]}」`, 'info')
+        authStore.switchRole(role);
+        appStore.notify(`已切换演示角色为「${ROLE_LABELS[role]}」`, "info");
         if (route.meta.permissions?.length && !authStore.hasPermission(route.meta.permissions)) {
-          router.push({ name: 'Forbidden' })
+          router.push({ name: "Forbidden" });
         }
       },
     })),
     {
-      id: 'action-logout',
-      group: '快捷操作',
-      title: '退出登录',
-      subtitle: '结束当前会话',
-      icon: 'mdi-logout',
-      keywords: 'logout exit 退出 登出',
+      id: "action-logout",
+      group: "快捷操作",
+      title: "退出登录",
+      subtitle: "结束当前会话",
+      icon: "mdi-logout",
+      keywords: "logout exit 退出 登出",
       run: () => {
-        authStore.logout()
-        appStore.notify('已退出登录', 'info')
-        router.push({ name: 'Login' })
+        authStore.logout();
+        appStore.notify("已退出登录", "info");
+        router.push({ name: "Login" });
       },
     },
-  ]
+  ];
 
-  return [...navCommands, ...actionCommands]
-})
+  return [...navCommands, ...actionCommands];
+});
 
 const filteredCommands = computed(() => {
-  const q = query.value.trim().toLowerCase()
-  if (!q) return commands.value
+  const q = query.value.trim().toLowerCase();
+  if (!q) return commands.value;
   return commands.value.filter(
-    (item) =>
-      item.title.toLowerCase().includes(q) ||
-      (item.subtitle?.toLowerCase().includes(q) ?? false) ||
-      item.keywords.includes(q),
-  )
-})
+    (item) => item.title.toLowerCase().includes(q) || (item.subtitle?.toLowerCase().includes(q) ?? false) || item.keywords.includes(q),
+  );
+});
 
 watch(
   () => appStore.commandPaletteOpen,
   (open) => {
     if (open) {
-      query.value = ''
-      activeIndex.value = 0
+      query.value = "";
+      activeIndex.value = 0;
     }
   },
-)
+);
 
 watch(filteredCommands, () => {
-  activeIndex.value = 0
-})
+  activeIndex.value = 0;
+});
 
 function execute(item: CommandItem) {
-  appStore.commandPaletteOpen = false
-  item.run()
+  appStore.commandPaletteOpen = false;
+  item.run();
 }
 
 function handleKeydown(e: KeyboardEvent) {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault()
-    appStore.commandPaletteOpen = !appStore.commandPaletteOpen
-    return
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    appStore.commandPaletteOpen = !appStore.commandPaletteOpen;
+    return;
   }
 
-  if (!appStore.commandPaletteOpen) return
+  if (!appStore.commandPaletteOpen) return;
 
-  if (e.key === 'ArrowDown') {
-    e.preventDefault()
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
     if (filteredCommands.value.length > 0) {
-      activeIndex.value = (activeIndex.value + 1) % filteredCommands.value.length
+      activeIndex.value = (activeIndex.value + 1) % filteredCommands.value.length;
     }
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault()
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
     if (filteredCommands.value.length > 0) {
-      activeIndex.value =
-        (activeIndex.value - 1 + filteredCommands.value.length) % filteredCommands.value.length
+      activeIndex.value = (activeIndex.value - 1 + filteredCommands.value.length) % filteredCommands.value.length;
     }
-  } else if (e.key === 'Enter') {
-    const target = filteredCommands.value[activeIndex.value]
+  } else if (e.key === "Enter") {
+    const target = filteredCommands.value[activeIndex.value];
     if (target) {
-      e.preventDefault()
-      execute(target)
+      e.preventDefault();
+      execute(target);
     }
   }
 }
 
 onMounted(() => {
-  window.addEventListener('keydown', handleKeydown)
-})
+  window.addEventListener("keydown", handleKeydown);
+});
 
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', handleKeydown)
-})
+  window.removeEventListener("keydown", handleKeydown);
+});
 </script>
 
 <template>
@@ -177,8 +174,7 @@ onBeforeUnmount(() => {
           variant="plain"
           hide-details
           clearable
-          class="text-body-medium"
-        />
+          class="text-body-medium" />
       </div>
 
       <v-divider />
@@ -193,8 +189,7 @@ onBeforeUnmount(() => {
             color="primary"
             rounded="lg"
             @mouseenter="activeIndex = idx"
-            @click="execute(item)"
-          >
+            @click="execute(item)">
             <v-list-item-title class="text-body-medium font-weight-medium">
               {{ item.title }}
             </v-list-item-title>
@@ -207,9 +202,7 @@ onBeforeUnmount(() => {
           </v-list-item>
         </template>
 
-        <div v-else class="text-center text-body-medium text-medium-emphasis py-8">
-          未找到匹配的页面或命令
-        </div>
+        <div v-else class="text-center text-body-medium text-medium-emphasis py-8">未找到匹配的页面或命令</div>
       </v-list>
 
       <v-divider />

@@ -15,4 +15,4 @@
 
 ## Verification
 
-Run `bun run typecheck && bun run test` after UI or theme changes. `src/__tests__/design-tokens.spec.ts` enforces theme parity and blocks hardcoded colors or `font-size` in `.vue` files.
+Run `bun run format:check && bun run typecheck && bun run test` after UI or theme changes. `src/__tests__/design-tokens.spec.ts` enforces theme parity and blocks hardcoded colors or `font-size` in `.vue` files.

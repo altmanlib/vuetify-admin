@@ -1,24 +1,18 @@
 <script setup lang="ts">
-import FormDialog from '@/components/FormDialog.vue'
-import type { UserPayload } from '@/api/users'
-import { email as emailRule, required } from '@/utils/rules'
-import { USER_DEPARTMENT_OPTIONS, USER_ROLE_OPTIONS } from './useUserManagement'
+import type { UserPayload } from "@/api/users";
+import FormDialog from "@/components/FormDialog.vue";
+import { email as emailRule, required } from "@/utils/rules";
 
-defineProps<{
-  modelValue: boolean
-  title: string
-  loading?: boolean
-}>()
+import { USER_DEPARTMENT_OPTIONS, USER_ROLE_OPTIONS } from "./useUserManagement";
 
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  submit: []
-}>()
+defineProps<{ modelValue: boolean; title: string; loading?: boolean }>();
 
-const form = defineModel<UserPayload>('form', { required: true })
+const emit = defineEmits<{ "update:modelValue": [value: boolean]; submit: [] }>();
 
-const nameRules = [required('请输入姓名')]
-const emailRules = [required('请输入邮箱'), emailRule()]
+const form = defineModel<UserPayload>("form", { required: true });
+
+const nameRules = [required("请输入姓名")];
+const emailRules = [required("请输入邮箱"), emailRule()];
 </script>
 
 <template>
@@ -27,8 +21,7 @@ const emailRules = [required('请输入邮箱'), emailRule()]
     :title="title"
     :loading="loading"
     @update:model-value="(val) => emit('update:modelValue', val)"
-    @submit="emit('submit')"
-  >
+    @submit="emit('submit')">
     <v-text-field v-model="form.name" label="姓名" :rules="nameRules" />
     <v-text-field v-model="form.email" label="邮箱" type="email" :rules="emailRules" />
     <v-select v-model="form.department" label="部门" :items="USER_DEPARTMENT_OPTIONS" />
@@ -37,7 +30,6 @@ const emailRules = [required('请输入邮箱'), emailRule()]
       :model-value="form.status === 'active'"
       label="启用账号"
       hide-details
-      @update:model-value="(val) => (form.status = val ? 'active' : 'disabled')"
-    />
+      @update:model-value="(val) => (form.status = val ? 'active' : 'disabled')" />
   </FormDialog>
 </template>

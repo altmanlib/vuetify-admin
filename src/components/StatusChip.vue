@@ -1,33 +1,28 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed } from "vue";
 
 export interface StatusChipMeta {
-  label: string
-  color: string
+  label: string;
+  color: string;
 }
 
-const props = defineProps<{
-  value?: string
-  map?: Record<string, StatusChipMeta>
-  color?: string
-  label?: string
-}>()
+const props = defineProps<{ value?: string; map?: Record<string, StatusChipMeta>; color?: string; label?: string }>();
 
 const resolvedColor = computed(() => {
-  if (props.color) return props.color
+  if (props.color) return props.color;
   if (props.value && props.map?.[props.value]) {
-    return props.map[props.value]!.color
+    return props.map[props.value]!.color;
   }
-  return 'secondary'
-})
+  return "secondary";
+});
 
 const resolvedLabel = computed(() => {
-  if (props.label) return props.label
+  if (props.label) return props.label;
   if (props.value && props.map?.[props.value]) {
-    return props.map[props.value]!.label
+    return props.map[props.value]!.label;
   }
-  return props.value ?? ''
-})
+  return props.value ?? "";
+});
 </script>
 
 <template>
