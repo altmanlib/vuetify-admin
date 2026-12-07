@@ -12,7 +12,7 @@ const props = withDefaults(
     confirmColor?: string;
     persistent?: boolean;
   }>(),
-  { maxWidth: 480, loading: false, confirmText: "保存", cancelText: "取消", confirmColor: "primary", persistent: false },
+  { maxWidth: 580, loading: false, confirmText: "保存", cancelText: "取消", confirmColor: "primary", persistent: false },
 );
 
 const emit = defineEmits<{ "update:modelValue": [value: boolean]; submit: [] }>();

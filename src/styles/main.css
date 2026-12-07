@@ -107,6 +107,19 @@
     font-weight: 500;
   }
 
+  /* Align form controls with body-medium used across the admin UI */
+  .v-input,
+  .v-field {
+    font-size: 0.875rem;
+    line-height: 1.4285714286;
+    letter-spacing: 0.0178571429em;
+  }
+
+  .v-label {
+    font-size: 0.875rem;
+    letter-spacing: 0.0178571429em;
+  }
+
   /* Softer default outlined input border */
   .v-field--variant-outlined .v-field__outline {
     --v-field-border-opacity: 0.16;

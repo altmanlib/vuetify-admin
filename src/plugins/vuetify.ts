@@ -92,7 +92,7 @@ export const vuetify = createVuetify({
     VTextField: { variant: "outlined", density: "compact", rounded: "md", hideDetails: "auto" },
     VSelect: { variant: "outlined", density: "compact", rounded: "md", hideDetails: "auto" },
     VTextarea: { variant: "outlined", density: "compact", rounded: "md", hideDetails: "auto" },
-    VSwitch: { density: "compact", color: "primary", hideDetails: "auto" },
+    VSwitch: { density: "comfortable", color: "primary", hideDetails: "auto" },
     VTable: { hover: true, density: "comfortable" },
     VDataTable: { hover: true, density: "comfortable" },
   },

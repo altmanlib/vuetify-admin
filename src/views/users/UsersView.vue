@@ -45,10 +45,10 @@ onMounted(fetchUsers);
 
     <v-card>
       <div class="d-flex flex-wrap align-center ga-2 px-4 py-3">
-        <v-text-field v-model="search" placeholder="搜索姓名、邮箱或部门..." prepend-inner-icon="mdi-magnify" clearable style="max-width: 300px" />
-        <v-select v-model="roleFilter" :items="['全部', ...USER_ROLE_OPTIONS]" label="角色筛选" style="max-width: 180px" />
+        <v-text-field v-model="search" placeholder="搜索姓名、邮箱或部门..." prepend-inner-icon="mdi-magnify" hide-details clearable style="max-width: 300px" />
+        <v-select v-model="roleFilter" :items="['全部', ...USER_ROLE_OPTIONS]" placeholder="角色筛选" hide-details style="max-width: 180px" />
         <v-spacer />
-        <span class="text-body-small text-medium-emphasis"> 共 {{ filteredUsers.length }} 条记录 </span>
+        <span class="text-body-small text-medium-emphasis">共 {{ filteredUsers.length }} 条记录</span>
       </div>
 
       <v-divider />

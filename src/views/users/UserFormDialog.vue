@@ -10,7 +10,6 @@ defineProps<{ modelValue: boolean; title: string; loading?: boolean }>();
 const emit = defineEmits<{ "update:modelValue": [value: boolean]; submit: [] }>();
 
 const form = defineModel<UserPayload>("form", { required: true });
-
 const nameRules = [required("请输入姓名")];
 const emailRules = [required("请输入邮箱"), emailRule()];
 </script>
@@ -27,9 +26,9 @@ const emailRules = [required("请输入邮箱"), emailRule()];
     <v-select v-model="form.department" label="部门" :items="USER_DEPARTMENT_OPTIONS" />
     <v-select v-model="form.role" label="角色" :items="USER_ROLE_OPTIONS" />
     <v-switch
+      hide-details
       :model-value="form.status === 'active'"
       label="启用账号"
-      hide-details
       @update:model-value="(val) => (form.status = val ? 'active' : 'disabled')" />
   </FormDialog>
 </template>
